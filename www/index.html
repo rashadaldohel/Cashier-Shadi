@@ -66,7 +66,10 @@
           <i data-lucide="receipt" class="w-5 h-5"></i>
         </div>
         <div class="min-w-0">
-          <h1 id="headerShopName" class="font-bold text-slate-900 text-base leading-tight truncate">كاشير سريع</h1>
+          <div class="flex items-center gap-1.5 min-w-0">
+            <h1 id="headerShopName" class="font-bold text-slate-900 text-base leading-tight truncate">كاشير سريع</h1>
+            <span id="appVersionBadge" class="text-[10px] font-extrabold bg-teal-50 text-teal-800 border border-teal-200 px-1.5 py-0.5 rounded-full shrink-0">v1</span>
+          </div>
           <p class="text-xs text-slate-500 leading-tight truncate">بيع بأصناف حرة • آجل • بدون مخزون</p>
         </div>
       </div>
@@ -1691,31 +1694,65 @@
           mimeType = 'application/pdf';
         }
 
-        const file = new File([fileBlob], fileName, { type: mimeType });
+        const caption = `${state.settings.shopName} — ${safeTitle}`;
 
-        // Try native Web Share API with file attachment (works best on Android/iOS mobile -> WhatsApp)
+        // 1) Native Android APK path (Capacitor Filesystem + Share plugins)
+        const cap = window.Capacitor;
+        const capFs = cap && cap.Plugins && cap.Plugins.Filesystem;
+        const capShare = cap && cap.Plugins && cap.Plugins.Share;
+        if (cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform() && capFs && capShare) {
+          const base64Data = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+              const res = String(reader.result || '');
+              const idx = res.indexOf(',');
+              resolve(idx !== -1 ? res.slice(idx + 1) : res);
+            };
+            reader.onerror = () => reject(new Error('base64 failed'));
+            reader.readAsDataURL(fileBlob);
+          });
+
+          const writeRes = await capFs.writeFile({
+            path: fileName,
+            data: base64Data,
+            directory: 'CACHE'
+          });
+          await capShare.share({
+            title: safeTitle,
+            text: caption,
+            url: writeRes.uri,
+            dialogTitle: `مشاركة ${fmt === 'pdf' ? 'PDF' : 'صورة'}`
+          });
+          showToast(`تم فتح مشاركة ${fmt === 'pdf' ? 'ملف PDF' : 'الصورة'}`);
+          return;
+        }
+
+        // 2) Mobile browser Web Share API with file attachment
+        const file = new File([fileBlob], fileName, { type: mimeType });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           try {
             await navigator.share({
               files: [file],
               title: safeTitle,
-              text: `${state.settings.shopName} — ${safeTitle}`
+              text: caption
             });
-            showToast(`تم تجهيز ${fmt === 'pdf' ? 'ملف PDF' : 'الصورة'} للمشاركة عبر واتساب`);
+            showToast(`تم تجهيز ${fmt === 'pdf' ? 'ملف PDF' : 'الصورة'} للمشاركة`);
             return;
           } catch (shareErr) {
             if (shareErr && shareErr.name === 'AbortError') return;
-            // Fall through to download + open WhatsApp
           }
         }
 
-        // Fallback: download the PDF/PNG and open WhatsApp so the user can attach it
+        // 3) Desktop / fallback: download the PDF/PNG file directly
         downloadBlob(fileBlob, fileName);
-        const waCaption = `${state.settings.shopName} — ${safeTitle}`;
         showToast(`تم تنزيل ${fmt === 'pdf' ? 'ملف PDF' : 'الصورة'} — يمكنك إرساله مباشرة من جهازك`);
       } catch (err) {
-        // Emergency fallback if offline/CDN blocked
-        showToast('تعذر إنشاء الملف — جرب مرة أخرى أو استخدم الطباعة');
+        const msg = (err && err.message) ? err.message : '';
+        if (msg.includes('html2canvas') || msg.includes('jsPDF')) {
+          showToast('تأكد من اتصال الإنترنت لتحميل محرك PDF/الصورة ثم جرب');
+        } else {
+          showToast('تعذر مشاركة الملف — تأكد من تثبيت آخر تحديث APK');
+        }
       } finally {
         btn.disabled = false;
         btn.innerHTML = oldHtml;
