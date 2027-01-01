@@ -4,6 +4,23 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>كاشير الأصناف الحرة — فاتورة سريعة</title>
+  <script>
+    (function () {
+      try {
+        if (window.__OTA_BOOTED__) return;
+        var savedVer = localStorage.getItem('cashier_ota_version') || '';
+        var savedHtml = localStorage.getItem('cashier_ota_html') || '';
+        var bakedVer = 'v5';
+        var verNum = function (v) { var n = parseInt(String(v || '').replace(/\D/g, ''), 10); return isNaN(n) ? 0 : n; };
+        if (savedHtml && savedHtml.length > 30000 && verNum(savedVer) > verNum(bakedVer)) {
+          window.__OTA_BOOTED__ = true;
+          document.open();
+          document.write(savedHtml);
+          document.close();
+        }
+      } catch (e) {}
+    })();
+  </script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -68,7 +85,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 min-w-0">
             <h1 id="headerShopName" class="font-bold text-slate-900 text-base leading-tight truncate">كاشير سريع</h1>
-            <span id="appVersionBadge" class="text-[10px] font-extrabold bg-teal-50 text-teal-800 border border-teal-200 px-1.5 py-0.5 rounded-full shrink-0">v4</span>
+            <span id="appVersionBadge" class="text-[10px] font-extrabold bg-teal-50 text-teal-800 border border-teal-200 px-1.5 py-0.5 rounded-full shrink-0">v5</span>
           </div>
           <p class="text-xs text-slate-500 leading-tight truncate">بيع بأصناف حرة • آجل • بدون مخزون</p>
         </div>
@@ -733,7 +750,7 @@
           </button>
           <button type="button" id="refreshAppBtn" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 transition">
             <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-            <span>تحديث التطبيق (الإصدار v4)</span>
+            <span>تحديث التطبيق (الإصدار v5)</span>
           </button>
         </div>
 
@@ -1633,7 +1650,7 @@
       setTimeout(() => URL.revokeObjectURL(url), 4000);
     }
 
-    const APP_VERSION = 'v4';
+    const APP_VERSION = 'v5';
     const OTA_UPDATE_URL = 'https://raw.githubusercontent.com/rashadaldohel/Cashier-Shadi/main/www/index.html';
 
     async function saveCurrentImageToDevice() {
@@ -2749,12 +2766,25 @@
           return;
         }
 
-        // Atomic document replacement (zero page duplication, preserves localStorage)
+        // Persist OTA update in localStorage so it survives closing/reopening the app
+        let persisted = false;
+        try {
+          localStorage.setItem('cashier_ota_version', remoteVer || '');
+          localStorage.setItem('cashier_ota_html', newHtml);
+          persisted = true;
+        } catch (storageErr) {
+          persisted = false;
+        }
+
         showToast(`جاري تثبيت التحديث ${remoteVer || 'الجديد'}...`);
         setTimeout(() => {
-          document.open();
-          document.write(newHtml);
-          document.close();
+          if (persisted) {
+            location.reload();
+          } else {
+            document.open();
+            document.write(newHtml);
+            document.close();
+          }
         }, 350);
       } catch (err) {
         const msg = (err && err.message) ? err.message : '';
@@ -3219,9 +3249,19 @@
     document.getElementById('voiceApplyBtn').addEventListener('click', applyVoiceItems);
 
     // ==================== INIT ====================
+    function ensureLucideIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        try { window.lucide.createIcons(); } catch (e) {}
+      }
+    }
     renderHeaderAndLabels();
     renderCart();
     switchTab('sales');
+    ensureLucideIcons();
+    window.addEventListener('load', ensureLucideIcons);
+    setTimeout(ensureLucideIcons, 250);
+    setTimeout(ensureLucideIcons, 800);
+    setTimeout(ensureLucideIcons, 1600);
   </script>
 </body>
 </html>
