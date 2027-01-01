@@ -10,7 +10,7 @@
         if (window.__OTA_BOOTED__) return;
         var savedVer = localStorage.getItem('cashier_ota_version') || '';
         var savedHtml = localStorage.getItem('cashier_ota_html') || '';
-        var bakedVer = 'v5';
+        var bakedVer = 'v6';
         var verNum = function (v) { var n = parseInt(String(v || '').replace(/\D/g, ''), 10); return isNaN(n) ? 0 : n; };
         if (savedHtml && savedHtml.length > 30000 && verNum(savedVer) > verNum(bakedVer)) {
           window.__OTA_BOOTED__ = true;
@@ -85,7 +85,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 min-w-0">
             <h1 id="headerShopName" class="font-bold text-slate-900 text-base leading-tight truncate">كاشير سريع</h1>
-            <span id="appVersionBadge" class="text-[10px] font-extrabold bg-teal-50 text-teal-800 border border-teal-200 px-1.5 py-0.5 rounded-full shrink-0">v5</span>
+            <span id="appVersionBadge" class="text-[10px] font-extrabold bg-teal-50 text-teal-800 border border-teal-200 px-1.5 py-0.5 rounded-full shrink-0">v6</span>
           </div>
           <p class="text-xs text-slate-500 leading-tight truncate">بيع بأصناف حرة • آجل • بدون مخزون</p>
         </div>
@@ -750,7 +750,7 @@
           </button>
           <button type="button" id="refreshAppBtn" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 transition">
             <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-            <span>تحديث التطبيق (الإصدار v5)</span>
+            <span>تحديث التطبيق (الإصدار v6)</span>
           </button>
         </div>
 
@@ -1650,7 +1650,7 @@
       setTimeout(() => URL.revokeObjectURL(url), 4000);
     }
 
-    const APP_VERSION = 'v5';
+    const APP_VERSION = 'v6';
     const OTA_UPDATE_URL = 'https://raw.githubusercontent.com/rashadaldohel/Cashier-Shadi/main/www/index.html';
 
     async function saveCurrentImageToDevice() {
@@ -1666,8 +1666,48 @@
         const fileBlob = await canvasToBlob(canvas, 'image/png');
 
         const cap = window.Capacitor;
+        const capMedia = cap && cap.Plugins && cap.Plugins.Media;
         const capFs = cap && cap.Plugins && cap.Plugins.Filesystem;
-        if (cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform() && capFs) {
+        const isNative = cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform();
+
+        // 1) Native Android Gallery path via @capacitor-community/media (appears immediately in Gallery!)
+        if (isNative && capMedia && typeof capMedia.savePhoto === 'function') {
+          try {
+            const dataUrl = canvas.toDataURL('image/png');
+            let albumIdentifier = undefined;
+            try {
+              const albumName = 'CashierShadi';
+              if (typeof capMedia.getAlbums === 'function') {
+                const res = await capMedia.getAlbums();
+                const found = (res && Array.isArray(res.albums))
+                  ? res.albums.find(a => a && a.name === albumName)
+                  : null;
+                if (found && found.identifier) {
+                  albumIdentifier = found.identifier;
+                } else if (typeof capMedia.createAlbum === 'function') {
+                  await capMedia.createAlbum({ name: albumName });
+                  const res2 = await capMedia.getAlbums();
+                  const created = (res2 && Array.isArray(res2.albums))
+                    ? res2.albums.find(a => a && a.name === albumName)
+                    : null;
+                  if (created && created.identifier) albumIdentifier = created.identifier;
+                }
+              }
+            } catch (albErr) {
+              albumIdentifier = undefined;
+            }
+            const opts = { path: dataUrl, fileName: fileName.replace(/\.png$/i, '') };
+            if (albumIdentifier) opts.albumIdentifier = albumIdentifier;
+            await capMedia.savePhoto(opts);
+            showToast('تم حفظ الصورة مباشرة في المعرض (CashierShadi)');
+            return;
+          } catch (mediaErr) {
+            // Fall through to Filesystem fallback if Media plugin fails
+          }
+        }
+
+        // 2) Fallback: Filesystem Documents/CashierShadi (older APK without Media plugin)
+        if (isNative && capFs) {
           const base64Data = await new Promise((resolve, reject) => {
             const reader = new FileReader();
             reader.onloadend = () => {
@@ -1686,7 +1726,7 @@
               directory: 'DOCUMENTS',
               recursive: true
             });
-            showToast('تم حفظ الصورة داخل Documents / CashierShadi');
+            showToast('تم حفظ الصورة في Documents / CashierShadi (لتنزيلها بالمعرض ثبّت آخر APK v6)');
             return;
           } catch (docErr) {
             // Fallback to EXTERNAL / CACHE with share prompt if DOCUMENTS is blocked
