@@ -1,0 +1,8 @@
+{
+  "appId": "com.quickcashier.app",
+  "appName": "كاشير سريع",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
