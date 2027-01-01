@@ -68,7 +68,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 min-w-0">
             <h1 id="headerShopName" class="font-bold text-slate-900 text-base leading-tight truncate">كاشير سريع</h1>
-            <span id="appVersionBadge" class="text-[10px] font-extrabold bg-teal-50 text-teal-800 border border-teal-200 px-1.5 py-0.5 rounded-full shrink-0">v3</span>
+            <span id="appVersionBadge" class="text-[10px] font-extrabold bg-teal-50 text-teal-800 border border-teal-200 px-1.5 py-0.5 rounded-full shrink-0">v4</span>
           </div>
           <p class="text-xs text-slate-500 leading-tight truncate">بيع بأصناف حرة • آجل • بدون مخزون</p>
         </div>
@@ -534,9 +534,9 @@
             <i data-lucide="message-circle" class="w-4 h-4"></i>
             <span>واتساب (رسالة نص)</span>
           </button>
-          <button id="closeReceiptFooterBtn" class="py-2.5 px-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 transition">
-            <i data-lucide="x" class="w-4 h-4"></i>
-            <span>إغلاق</span>
+          <button id="saveImageDeviceBtn" class="py-2.5 px-2 rounded-xl bg-white border border-teal-600 hover:bg-teal-50 text-teal-800 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>حفظ الصورة بالجهاز</span>
           </button>
         </div>
       </div>
@@ -733,7 +733,7 @@
           </button>
           <button type="button" id="refreshAppBtn" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 transition">
             <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-            <span>تحديث التطبيق (الإصدار v3)</span>
+            <span>تحديث التطبيق (الإصدار v4)</span>
           </button>
         </div>
 
@@ -1633,8 +1633,85 @@
       setTimeout(() => URL.revokeObjectURL(url), 4000);
     }
 
-    const APP_VERSION = 'v3';
+    const APP_VERSION = 'v4';
     const OTA_UPDATE_URL = 'https://raw.githubusercontent.com/rashadaldohel/Cashier-Shadi/main/www/index.html';
+
+    async function saveCurrentImageToDevice() {
+      const btn = document.getElementById('saveImageDeviceBtn');
+      const oldHtml = btn ? btn.innerHTML : '';
+      const fileName = `cashier-${Date.now()}.png`;
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span>جاري حفظ الصورة...</span>';
+      }
+      try {
+        const canvas = await renderPrintAreaToCanvas();
+        const fileBlob = await canvasToBlob(canvas, 'image/png');
+
+        const cap = window.Capacitor;
+        const capFs = cap && cap.Plugins && cap.Plugins.Filesystem;
+        if (cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform() && capFs) {
+          const base64Data = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+              const res = String(reader.result || '');
+              const idx = res.indexOf(',');
+              resolve(idx !== -1 ? res.slice(idx + 1) : res);
+            };
+            reader.onerror = () => reject(new Error('base64 failed'));
+            reader.readAsDataURL(fileBlob);
+          });
+
+          try {
+            await capFs.writeFile({
+              path: `CashierShadi/${fileName}`,
+              data: base64Data,
+              directory: 'DOCUMENTS',
+              recursive: true
+            });
+            showToast('تم حفظ الصورة داخل Documents / CashierShadi');
+            return;
+          } catch (docErr) {
+            // Fallback to EXTERNAL / CACHE with share prompt if DOCUMENTS is blocked
+            const capShare = cap && cap.Plugins && cap.Plugins.Share;
+            const cacheRes = await capFs.writeFile({
+              path: fileName,
+              data: base64Data,
+              directory: 'CACHE',
+              recursive: true
+            });
+            if (capShare) {
+              await capShare.share({
+                title: fileName,
+                text: 'حفظ صورة الفاتورة',
+                url: cacheRes.uri,
+                dialogTitle: 'احفظ الصورة على جهازك'
+              });
+              showToast('اختر "حفظ إلى الجهاز" من القائمة');
+              return;
+            }
+            throw docErr;
+          }
+        }
+
+        // Browser / Desktop fallback
+        downloadBlob(fileBlob, fileName);
+        showToast('تم حفظ الصورة على جهازك');
+      } catch (err) {
+        const msg = (err && err.message) ? err.message : String(err || '');
+        if (msg.includes('html2canvas')) {
+          showToast('تأكد من اتصال الإنترنت لتحميل محرك الصور ثم جرب');
+        } else {
+          showToast(`تعذر حفظ الصورة: ${msg.slice(0, 65) || 'خطأ غير معروف'}`);
+        }
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = oldHtml;
+        }
+        lucide.createIcons();
+      }
+    }
 
     async function shareCurrentAsFile(forcedFmt = 'pdf') {
       const fmt = forcedFmt === 'image' ? 'image' : 'pdf';
@@ -2398,8 +2475,8 @@
       window.open(url, '_blank', 'noopener');
       showToast('تم فتح واتساب بالنص الجاهز');
     });
-    document.getElementById('closeReceiptFooterBtn').addEventListener('click', () => {
-      document.getElementById('receiptModal').classList.add('hidden');
+    document.getElementById('saveImageDeviceBtn').addEventListener('click', () => {
+      saveCurrentImageToDevice();
     });
 
     function fallbackCopy(text) {
