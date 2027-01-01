@@ -2,6 +2,37 @@
 <html lang="ar" dir="rtl">
 <head>
   <script>(function(){try{var u=localStorage.getItem('app_update_html');if(u&&!sessionStorage.getItem('app_update_applied')){sessionStorage.setItem('app_update_applied','1');document.open();document.write(u);document.close();return;}}catch(e){}function addBtn(){if(document.getElementById('updateBtn'))return;var all=document.querySelectorAll('button');for(var i=0;i<all.length;i++){if(all[i].textContent.indexOf('مسح جميع البيانات')>-1){var b=document.createElement('button');b.id='updateBtn';b.textContent='🔄 تحديث البرنامج';b.style.cssText='width:100%;padding:14px;margin:8px 0;border:0;border-radius:12px;background:#2563eb;color:#fff;font-size:16px;font-weight:bold';b.onclick=function(){b.textContent='عم ينزّل التحديث...';fetch('https://raw.githubusercontent.com/rashadaldohel/Cashier-Shadi/main/www/index.html?t='+Date.now()).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){localStorage.setItem('app_update_html',t);sessionStorage.removeItem('app_update_applied');alert('نزل التحديث، رح يشتغل هلأ');location.reload()}).catch(function(){b.textContent='🔄 تحديث البرنامج';alert('ما نزل التحديث، تأكد إنو في نت')})};all[i].parentNode.insertBefore(b,all[i]);break;}}}window.addEventListener('DOMContentLoaded',function(){addBtn();new MutationObserver(addBtn).observe(document.body,{childList:true,subtree:true})});})();</script>
+ <script>
+(function(){
+function btn(t){return [...document.querySelectorAll('button')].find(b=>b.textContent.includes(t))}
+setInterval(()=>{let b=btn('طباعة');if(b)b.innerHTML=b.innerHTML.replace('طباعة','مشاركة صورة')},500);
+async function shareFile(name,data){
+ const F=window.Capacitor.Plugins.Filesystem,S=window.Capacitor.Plugins.Share;
+ let r=await F.writeFile({path:name,data:data,directory:'CACHE'});
+ await S.share({title:'فاتورة',files:[r.uri]});
+}
+async function make(pdf){
+ try{
+  if(typeof html2canvas==='undefined')throw new Error('مكتبة الصورة ما تحمّلت، جرّب وانت على النت');
+  let el=document.getElementById('printArea');
+  if(!el)throw new Error('ما لقيت منطقة الفاتورة');
+  let c=await html2canvas(el,{scale:2,backgroundColor:'#ffffff',useCORS:true});
+  if(!pdf){await shareFile('invoice.png',c.toDataURL('image/png').split(',')[1]);return}
+  if(!window.jspdf)throw new Error('مكتبة PDF ما تحمّلت، جرّب وانت على النت');
+  let d=new window.jspdf.jsPDF('p','mm','a4');
+  let w=190,h=c.height*w/c.width;
+  d.addImage(c.toDataURL('image/jpeg',0.95),'JPEG',10,10,w,Math.min(h,277));
+  await shareFile('invoice.pdf',d.output('datauristring').split(',')[1]);
+ }catch(e){if(e.message&&!e.message.includes('cancel'))alert('خطأ: '+e.message)}
+}
+document.addEventListener('click',function(e){
+ let b=e.target.closest('button');if(!b)return;
+ let t=b.textContent;
+ if(t.includes('مشاركة (PDF)')){e.preventDefault();e.stopPropagation();make(true)}
+ else if(t.includes('مشاركة صورة')||t.includes('طباعة')){e.preventDefault();e.stopPropagation();make(false)}
+},true);
+})();
+</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>كاشير الأصناف الحرة — فاتورة سريعة</title>
