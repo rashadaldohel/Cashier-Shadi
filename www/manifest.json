@@ -1,0 +1,11 @@
+{
+  "name": "كاشير سريع",
+  "short_name": "كاشير سريع",
+  "description": "تطبيق كاشير بأصناف حرة، آجل، دفعات، وفواتير كلاسيكية بدون مخزون",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#0f766e"
+}
