@@ -89,9 +89,9 @@
       </nav>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        <button id="headerWaBackupBtn" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition" title="إرسال كشف الأرصدة والنسخة على واتساب">
-          <i data-lucide="message-circle" class="w-4 h-4"></i>
-          <span class="hidden sm:inline">نسخة واتساب</span>
+        <button id="headerWaBackupBtn" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition" title="مشاركة كشف كل الأرصدة">
+          <i data-lucide="share-2" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">مشاركة الأرصدة</span>
         </button>
         <button id="openSettingsBtn" class="p-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-teal-700 transition" title="الإعدادات">
           <i data-lucide="settings" class="w-5 h-5"></i>
@@ -517,23 +517,15 @@
         </div>
       </div>
 
-      <div class="p-4 border-t border-slate-100 bg-slate-50 space-y-2.5 no-print">
-        <div class="flex items-center gap-2">
-          <input
-            id="waPhoneInput"
-            type="tel"
-            placeholder="رقم واتساب الزبون (اختياري مع رمز الدولة)"
-            class="flex-1 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs outline-none focus:border-emerald-500"
-          />
-        </div>
+      <div class="p-4 border-t border-slate-100 bg-slate-50 no-print">
         <div class="grid grid-cols-2 gap-2">
-          <button id="waReceiptBtn" class="py-2.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
-            <i data-lucide="message-circle" class="w-4 h-4"></i>
-            <span>واتساب (رسالة)</span>
+          <button id="shareFileBtn" class="py-2.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
+            <i data-lucide="share-2" class="w-4 h-4"></i>
+            <span>مشاركة (<span class="wa-fmt-label">PDF</span>)</span>
           </button>
-          <button id="shareFileBtn" class="py-2.5 px-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
-            <i data-lucide="file-down" class="w-4 h-4"></i>
-            <span>ملف (<span class="wa-fmt-label">PDF</span>)</span>
+          <button id="waTextBtn" class="py-2.5 px-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
+            <i data-lucide="message-circle" class="w-4 h-4"></i>
+            <span>واتساب (رسالة نص)</span>
           </button>
           <button id="printReceiptBtn" class="py-2.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
             <i data-lucide="printer" class="w-4 h-4"></i>
@@ -541,7 +533,7 @@
           </button>
           <button id="copyReceiptBtn" class="py-2.5 px-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 transition">
             <i data-lucide="copy" class="w-4 h-4"></i>
-            نسخ النص
+            نسخ
           </button>
         </div>
       </div>
@@ -623,8 +615,8 @@
             طباعة كشف الحساب
           </button>
           <button id="waStatementBtn" class="flex-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5">
-            <i data-lucide="message-circle" class="w-4 h-4"></i>
-            <span>إرسال الكشف واتساب (مباشر)</span>
+            <i data-lucide="share-2" class="w-4 h-4"></i>
+            <span>مشاركة الكشف (<span class="wa-fmt-label">PDF</span>)</span>
           </button>
         </div>
 
@@ -709,7 +701,7 @@
           </select>
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1.5">صيغة الملف عند إرساله (PDF أو صورة)</label>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">صيغة المشاركة (PDF أو صورة)</label>
           <select id="settingWaFormat" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-teal-600 bg-white">
             <option value="pdf">ملف PDF (افتراضي)</option>
             <option value="image">صورة (PNG)</option>
@@ -722,32 +714,12 @@
         <button type="submit" class="w-full py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-sm transition">
           حفظ الإعدادات
         </button>
-        <!-- Backup & Owner WhatsApp Section -->
+        <!-- Backup Section -->
         <div class="pt-3 border-t border-slate-200 space-y-3">
           <h4 class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
             <i data-lucide="shield-check" class="w-4 h-4 text-teal-700"></i>
-            النسخ الاحتياطي وإرسال الأرصدة لرقمي
+            النسخ الاحتياطي وكشف الأرصدة
           </h4>
-          <div class="space-y-2">
-            <label class="block text-xs font-semibold text-slate-600">أرقام واتساب المحفوظة لاستلام النسخة وكشف الأرصدة</label>
-            <div id="ownerPhonesList" class="space-y-1.5">
-              <!-- Populated by JS -->
-            </div>
-            <div class="flex items-center gap-1.5">
-              <input id="newOwnerLabel" type="text" placeholder="الاسم (اختياري)" class="w-24 sm:w-28 px-2.5 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:border-emerald-600" />
-              <input id="newOwnerPhone" type="tel" placeholder="الرقم مع رمز الدولة" class="flex-1 min-w-0 px-2.5 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:border-emerald-600" />
-              <button type="button" id="addOwnerPhoneBtn" class="px-3 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shrink-0 flex items-center gap-1 transition">
-                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                إضافة
-              </button>
-            </div>
-          </div>
-          <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 cursor-pointer">
-            <input id="settingAutoBackup" type="checkbox" class="mt-0.5 w-4 h-4 accent-emerald-600 rounded" />
-            <span class="text-[11px] font-semibold text-emerald-950 leading-relaxed">
-              تجهيز نسخة احتياطية + كشف الأرصدة تلقائياً بعد كل عملية (مع زر إرسال سريع لرقمك على واتساب)
-            </span>
-          </label>
           <div class="grid grid-cols-2 gap-2">
             <button type="button" id="exportBackupBtn" class="py-2 px-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
               <i data-lucide="download" class="w-3.5 h-3.5"></i>
@@ -760,8 +732,8 @@
             </label>
           </div>
           <button type="button" id="sendBackupAndBalancesBtn" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
-            <i data-lucide="message-circle" class="w-4 h-4"></i>
-            إرسال كشف بكل أرصدة الزبائن لرقمي الآن
+            <i data-lucide="share-2" class="w-4 h-4"></i>
+            <span>مشاركة كشف بكل أرصدة الزبائن (<span class="wa-fmt-label">PDF</span>)</span>
           </button>
         </div>
 
@@ -771,29 +743,6 @@
           </button>
         </div>
       </form>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL: PICK OWNER WHATSAPP NUMBER ==================== -->
-  <div id="pickOwnerPhoneModal" class="hidden fixed inset-0 z-[55] bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 no-print">
-    <div class="bg-white rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden animate-slide-up">
-      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
-        <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
-          <i data-lucide="send" class="w-4 h-4 text-emerald-600"></i>
-          اختر الرقم لإرسال النسخة وكشف الأرصدة
-        </h3>
-        <button type="button" id="closePickOwnerBtn" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-      <div id="pickOwnerPhonesList" class="p-4 space-y-2 max-h-72 overflow-y-auto">
-        <!-- Populated by JS -->
-      </div>
-      <div class="px-4 pb-4">
-        <button type="button" id="managePhonesFromPickBtn" class="w-full py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-bold transition">
-          إضافة أو تعديل الأرقام من الإعدادات
-        </button>
-      </div>
     </div>
   </div>
 
@@ -811,23 +760,6 @@
         <button id="confirmCancelBtn" class="py-2 rounded-xl border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-50">إلغاء</button>
         <button id="confirmOkBtn" class="py-2 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700">تأكيد</button>
       </div>
-    </div>
-  </div>
-
-  <!-- Auto Backup Quick-Send Bar -->
-  <div id="autoBackupBar" class="hidden fixed bottom-20 md:bottom-6 right-4 left-4 md:left-auto md:w-96 z-[65] bg-slate-900 text-white rounded-2xl p-3 shadow-2xl border border-slate-700 flex items-center justify-between gap-2.5 no-print animate-slide-up">
-    <div class="min-w-0">
-      <p class="text-xs font-bold text-emerald-400">تم حفظ نسخة احتياطية محلياً</p>
-      <p class="text-[11px] text-slate-300 truncate">اضغط لإرسال كشف الأرصدة لرقمك على واتساب</p>
-    </div>
-    <div class="flex items-center gap-1.5 shrink-0">
-      <button type="button" id="quickSendOwnerWaBtn" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1 transition">
-        <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
-        إرسال
-      </button>
-      <button type="button" id="dismissAutoBackupBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
-        <i data-lucide="x" class="w-4 h-4"></i>
-      </button>
     </div>
   </div>
 
@@ -905,14 +837,7 @@
       } catch (e) {
         // Ignore storage quota errors inside restricted frames
       }
-      if (!skipAutoBar && state.settings && state.settings.autoBackup) {
-        const bar = document.getElementById('autoBackupBar');
-        if (bar) {
-          bar.classList.remove('hidden');
-          clearTimeout(autoBackupTimer);
-          autoBackupTimer = setTimeout(() => bar.classList.add('hidden'), 9000);
-        }
-      }
+      void skipAutoBar;
     }
 
     function exportBackupFile() {
@@ -952,63 +877,6 @@
       return lines.join('\n');
     }
 
-    function getOwnerPhones() {
-      if (!Array.isArray(state.settings.ownerPhones)) state.settings.ownerPhones = [];
-      return state.settings.ownerPhones;
-    }
-
-    function renderOwnerPhonesList() {
-      const el = document.getElementById('ownerPhonesList');
-      if (!el) return;
-      const list = getOwnerPhones();
-      if (list.length === 0) {
-        el.innerHTML = `<p class="text-[11px] text-slate-400 bg-slate-50 border border-dashed border-slate-200 rounded-xl p-2.5 text-center">لم تتم إضافة أي رقم بعد — أضف رقمك أو أكثر بالأسفل</p>`;
-        return;
-      }
-      el.innerHTML = list.map(item => `
-        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200">
-          <div class="min-w-0 flex items-center gap-2">
-            <i data-lucide="phone" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
-            <span class="text-xs font-bold text-slate-800 truncate">${esc(item.label || 'رقم محفوظ')}</span>
-            <span class="text-xs text-slate-500 font-medium dir-ltr">${esc(item.phone)}</span>
-          </div>
-          <button type="button" data-del-owner-id="${item.id}" class="del-owner-phone-btn p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="حذف الرقم">
-            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-          </button>
-        </div>
-      `).join('');
-      lucide.createIcons();
-    }
-
-    function triggerSmartOwnerBackup() {
-      const phones = getOwnerPhones();
-      if (phones.length === 0) {
-        showToast('أضف رقم واتساب أولاً من الإعدادات');
-        document.getElementById('openSettingsBtn').click();
-        setTimeout(() => document.getElementById('newOwnerPhone').focus(), 100);
-        return;
-      }
-      if (phones.length === 1) {
-        openAllBalancesReport(true, phones[0].phone);
-        return;
-      }
-      const listEl = document.getElementById('pickOwnerPhonesList');
-      listEl.innerHTML = phones.map(p => `
-        <button type="button" data-send-owner-phone="${esc(p.phone)}" class="pick-send-owner-btn w-full p-3 rounded-xl border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 flex items-center justify-between gap-2 transition">
-          <div class="text-right min-w-0">
-            <p class="font-bold text-sm text-slate-900 truncate">${esc(p.label || 'رقم محفوظ')}</p>
-            <p class="text-xs text-slate-600">${esc(p.phone)}</p>
-          </div>
-          <span class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold flex items-center gap-1 shrink-0">
-            <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
-            إرسال
-          </span>
-        </button>
-      `).join('');
-      document.getElementById('pickOwnerPhoneModal').classList.remove('hidden');
-      lucide.createIcons();
-    }
-
     function openAllBalancesReport(autoShareToOwner = false, targetPhone = null) {
       const customers = getAllCustomers();
       const totalDebt = customers.reduce((s, c) => s + Math.max(0, c.balance), 0);
@@ -1017,11 +885,6 @@
 
       activeShareText = buildAllBalancesText();
       activeDocTitle = `كشف-كل-الأرصدة-${new Date().toISOString().slice(0, 10)}`;
-      const firstSaved = getOwnerPhones()[0];
-      const chosenPhone = targetPhone || (firstSaved ? firstSaved.phone : (state.settings.ownerPhone || ''));
-      if (chosenPhone) {
-        document.getElementById('waPhoneInput').value = chosenPhone;
-      }
 
       document.getElementById('printArea').innerHTML = `
         <div class="classic-invoice-frame p-4 sm:p-5 text-slate-900">
@@ -1082,7 +945,7 @@
       document.getElementById('receiptModal').classList.remove('hidden');
       lucide.createIcons();
       if (autoShareToOwner) {
-        sendDirectWhatsAppText();
+        setTimeout(() => shareCurrentAsFile(), 150);
       }
     }
 
@@ -1474,9 +1337,6 @@
       activeShareText = buildInvoiceText(inv);
       activeDocTitle = `فاتورة-${inv.number}`;
       const rec = inv.customerName ? getCustomerRecord(inv.customerName) : null;
-      if (rec && rec.phone) {
-        document.getElementById('waPhoneInput').value = rec.phone;
-      }
 
       const printArea = document.getElementById('printArea');
       printArea.innerHTML = `
@@ -1623,9 +1483,6 @@
       });
 
       const payRec = entry.ref.customerName ? getCustomerRecord(entry.ref.customerName) : null;
-      if (payRec && payRec.phone) {
-        document.getElementById('waPhoneInput').value = payRec.phone;
-      }
       document.getElementById('printArea').innerHTML = `
         <div class="classic-invoice-frame p-4 sm:p-5 text-slate-900">
           <div class="flex items-start justify-between border-b-2 border-slate-800 pb-3 mb-3">
@@ -1690,9 +1547,6 @@
       activeDocTitle = `كشف-حساب-${normalizeName(customerName).replace(/\s+/g, '-')}`;
 
       const stRec = getCustomerRecord(customerName);
-      if (stRec && stRec.phone) {
-        document.getElementById('waPhoneInput').value = stRec.phone;
-      }
       document.getElementById('printArea').innerHTML = `
         <div class="classic-invoice-frame p-4 sm:p-5 text-slate-900">
           <div class="flex items-start justify-between border-b-2 border-slate-800 pb-3 mb-3">
@@ -1746,7 +1600,7 @@
       document.getElementById('receiptModal').classList.remove('hidden');
       lucide.createIcons();
       if (mode === 'wa') {
-        sendDirectWhatsAppText();
+        setTimeout(() => shareCurrentAsFile(), 150);
       }
     }
 
@@ -1787,7 +1641,6 @@
     }
 
     function sendDirectWhatsAppText() {
-      const phone = document.getElementById('waPhoneInput').value.replace(/[^\d]/g, '');
       const url = phone
         ? `https://wa.me/${phone}?text=${encodeURIComponent(activeShareText)}`
         : `https://api.whatsapp.com/send?text=${encodeURIComponent(activeShareText)}`;
@@ -1801,7 +1654,6 @@
       const oldHtml = btn.innerHTML;
       const fmt = state.settings.waFormat === 'image' ? 'image' : 'pdf';
       const safeTitle = (activeDocTitle || 'فاتورة').replace(/[\\/:*?"<>|]/g, '-');
-      const phone = document.getElementById('waPhoneInput').value.replace(/[^\d]/g, '');
 
       btn.disabled = true;
       btn.innerHTML = `<span>جاري تجهيز ${fmt === 'pdf' ? 'PDF' : 'الصورة'}...</span>`;
@@ -1860,18 +1712,10 @@
         // Fallback: download the PDF/PNG and open WhatsApp so the user can attach it
         downloadBlob(fileBlob, fileName);
         const waCaption = `${state.settings.shopName} — ${safeTitle}`;
-        const waUrl = phone
-          ? `https://wa.me/${phone}?text=${encodeURIComponent(waCaption)}`
-          : `https://api.whatsapp.com/send?text=${encodeURIComponent(waCaption)}`;
-        window.open(waUrl, '_blank', 'noopener');
-        showToast(`تم تنزيل ${fmt === 'pdf' ? 'ملف PDF' : 'الصورة'} — أرفقه في محادثة واتساب`);
+        showToast(`تم تنزيل ${fmt === 'pdf' ? 'ملف PDF' : 'الصورة'} — يمكنك إرساله مباشرة من جهازك`);
       } catch (err) {
         // Emergency fallback if offline/CDN blocked
-        const waUrl = phone
-          ? `https://wa.me/${phone}?text=${encodeURIComponent(activeShareText)}`
-          : `https://api.whatsapp.com/send?text=${encodeURIComponent(activeShareText)}`;
-        window.open(waUrl, '_blank', 'noopener');
-        showToast('تعذر إنشاء الملف — تم فتح واتساب بالنص');
+        showToast('تعذر إنشاء الملف — جرب مرة أخرى أو استخدم الطباعة');
       } finally {
         btn.disabled = false;
         btn.innerHTML = oldHtml;
@@ -2507,11 +2351,13 @@
       window.print();
     });
 
-    document.getElementById('waReceiptBtn').addEventListener('click', () => {
-      sendDirectWhatsAppText();
-    });
     document.getElementById('shareFileBtn').addEventListener('click', () => {
       shareCurrentAsFile();
+    });
+    document.getElementById('waTextBtn').addEventListener('click', () => {
+      const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(activeShareText)}`;
+      window.open(url, '_blank', 'noopener');
+      showToast('تم فتح واتساب بالنص الجاهز');
     });
 
     document.getElementById('copyReceiptBtn').addEventListener('click', () => {
@@ -2692,8 +2538,6 @@
       document.getElementById('settingShopName').value = state.settings.shopName;
       document.getElementById('settingCurrency').value = state.settings.currency;
       document.getElementById('settingWaFormat').value = state.settings.waFormat === 'image' ? 'image' : 'pdf';
-      renderOwnerPhonesList();
-      document.getElementById('settingAutoBackup').checked = Boolean(state.settings.autoBackup);
       document.getElementById('settingFooter').value = state.settings.footer;
       document.getElementById('settingsModal').classList.remove('hidden');
     });
@@ -2708,7 +2552,6 @@
       state.settings.currency = document.getElementById('settingCurrency').value;
       state.settings.waFormat = document.getElementById('settingWaFormat').value === 'image' ? 'image' : 'pdf';
       // ownerPhones saved live on add/delete
-      state.settings.autoBackup = document.getElementById('settingAutoBackup').checked;
       state.settings.footer = document.getElementById('settingFooter').value.trim();
       saveState(true);
       renderHeaderAndLabels();
@@ -2757,64 +2600,15 @@
       reader.readAsText(file);
     });
 
-    document.getElementById('addOwnerPhoneBtn').addEventListener('click', () => {
-      const label = document.getElementById('newOwnerLabel').value.trim() || 'رقم محفوظ';
-      const phone = document.getElementById('newOwnerPhone').value.trim();
-      if (!phone) {
-        showToast('أدخل رقم واتساب أولاً');
-        document.getElementById('newOwnerPhone').focus();
-        return;
-      }
-      getOwnerPhones().push({ id: uid(), label, phone });
-      state.settings.ownerPhone = getOwnerPhones()[0].phone;
-      saveState(true);
-      document.getElementById('newOwnerLabel').value = '';
-      document.getElementById('newOwnerPhone').value = '';
-      renderOwnerPhonesList();
-      showToast(`تم حفظ الرقم "${label}"`);
+    document.getElementById('headerWaBackupBtn').addEventListener('click', () => {
+      openAllBalancesReport(true);
     });
-
-    document.getElementById('ownerPhonesList').addEventListener('click', e => {
-      const btn = e.target.closest('.del-owner-phone-btn');
-      if (!btn) return;
-      const id = btn.dataset.delOwnerId;
-      state.settings.ownerPhones = getOwnerPhones().filter(p => p.id !== id);
-      state.settings.ownerPhone = state.settings.ownerPhones.length ? state.settings.ownerPhones[0].phone : '';
-      saveState(true);
-      renderOwnerPhonesList();
-      showToast('تم حذف الرقم');
-    });
-
-    document.getElementById('headerWaBackupBtn').addEventListener('click', triggerSmartOwnerBackup);
-
-    document.getElementById('closePickOwnerBtn').addEventListener('click', () => {
-      document.getElementById('pickOwnerPhoneModal').classList.add('hidden');
-    });
-    document.getElementById('managePhonesFromPickBtn').addEventListener('click', () => {
-      document.getElementById('pickOwnerPhoneModal').classList.add('hidden');
-      document.getElementById('openSettingsBtn').click();
-    });
-    document.getElementById('pickOwnerPhonesList').addEventListener('click', e => {
-      const btn = e.target.closest('.pick-send-owner-btn');
-      if (!btn) return;
-      const phone = btn.dataset.sendOwnerPhone;
-      document.getElementById('pickOwnerPhoneModal').classList.add('hidden');
-      openAllBalancesReport(true, phone);
-    });
-
     document.getElementById('sendBackupAndBalancesBtn').addEventListener('click', () => {
       document.getElementById('settingsModal').classList.add('hidden');
-      triggerSmartOwnerBackup();
+      openAllBalancesReport(true);
     });
     document.getElementById('allBalancesReportBtn').addEventListener('click', () => {
       openAllBalancesReport(false);
-    });
-    document.getElementById('quickSendOwnerWaBtn').addEventListener('click', () => {
-      document.getElementById('autoBackupBar').classList.add('hidden');
-      triggerSmartOwnerBackup();
-    });
-    document.getElementById('dismissAutoBackupBtn').addEventListener('click', () => {
-      document.getElementById('autoBackupBar').classList.add('hidden');
     });
 
     document.getElementById('resetAllDataBtn').addEventListener('click', () => {
@@ -2843,7 +2637,7 @@
     });
 
     // Close modals on backdrop click
-    ['receiptModal', 'customerModal', 'addCustomerModal', 'settingsModal', 'pickOwnerPhoneModal', 'confirmModal'].forEach(id => {
+    ['receiptModal', 'customerModal', 'addCustomerModal', 'settingsModal', 'confirmModal'].forEach(id => {
       document.getElementById(id).addEventListener('click', e => {
         if (e.target.id === id) document.getElementById(id).classList.add('hidden');
       });
